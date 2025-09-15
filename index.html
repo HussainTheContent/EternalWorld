@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Eternal World - Demo</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom, #0a0f1f, #1b2238);
+      color: #f1f1f1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      flex-direction: column;
+      padding: 20px;
+      height: 100vh;
+    }
+    h1 {
+      font-size: 2rem;
+      margin-bottom: 0.2em;
+      color: #4fc3f7;
+    }
+    .card {
+      background: #222842;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+      margin-top: 20px;
+      width: 100%;
+      max-width: 700px;
+    }
+    .log {
+      background: #111624;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      white-space: pre-line;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+    button {
+      background: #4fc3f7;
+      border: none;
+      color: #111;
+      padding: 10px 16px;
+      margin-top: 10px;
+      border-radius: 6px;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #81d4fa;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🌍 Eternal World (Demo)</h1>
+  <p>Massive Multiplayer Online + Adventure + Life Simulation</p>
+
+  <div class="card">
+    <h2>Game Log</h2>
+    <div class="log" id="gameLog"></div>
+    <button onclick="startDemo()">Start Demo</button>
+  </div>
+
+  <script>
+    /////////////////////////
+    // Config / Data Model //
+    /////////////////////////
+
+    const EternalWorldConfig = {
+      name: "Eternal World",
+      platforms: ["mobile", "pc", "browser", "console"],
+      world: {
+        type: "realistic-earth",
+        exampleStartLocations: ["New York", "Dubai", "Tokyo"],
+      },
+    };
+
+    /////////////////////////
+    // Core Class Stubs    //
+    /////////////////////////
+
+    class Game {
+      constructor(config) {
+        this.config = config;
+        this.world = new World(config.world);
+        this.playerManager = new PlayerManager();
+      }
+      init() {
+        log(`${this.config.name} initialized for platforms: ${this.config.platforms.join(", ")}`);
+      }
+      startLocalDemo() {
+        this.init();
+        const demoPlayer = this.playerManager.createPlayer("DemoPlayer");
+        demoPlayer.setLocation(this.world.getRandomCity());
+        log(`Demo started with player "${demoPlayer.displayName}" in ${demoPlayer.location.name}, ${demoPlayer.location.country}`);
+      }
+    }
+
+    class World {
+      constructor(worldConfig) {
+        this.config = worldConfig;
+        this.cities = this._generateExampleCities();
+      }
+      _generateExampleCities() {
+        return [
+          new City("New York", "USA"),
+          new City("Dubai", "UAE"),
+          new City("Tokyo", "Japan"),
+        ];
+      }
+      getRandomCity() {
+        return this.cities[Math.floor(Math.random() * this.cities.length)];
+      }
+    }
+
+    class City {
+      constructor(name, country) {
+        this.name = name;
+        this.country = country;
+      }
+    }
+
+    class PlayerManager {
+      constructor() {
+        this.players = [];
+      }
+      createPlayer(displayName) {
+        const p = new Player(displayName);
+        this.players.push(p);
+        return p;
+      }
+    }
+
+    class Player {
+      constructor(displayName) {
+        this.displayName = displayName;
+        this.location = null;
+      }
+      setLocation(city) {
+        this.location = city;
+      }
+    }
+
+    /////////////////////////
+    // Helpers             //
+    /////////////////////////
+    function log(message) {
+      const logDiv = document.getElementById("gameLog");
+      logDiv.textContent += message + "\n";
+      logDiv.scrollTop = logDiv.scrollHeight;
+      console.log(message);
+    }
+
+    /////////////////////////
+    // Demo Starter        //
+    /////////////////////////
+    function startDemo() {
+      document.getElementById("gameLog").textContent = "";
+      const game = new Game(EternalWorldConfig);
+      game.startLocalDemo();
+    }
+  </script>
+</body>
+</html>
